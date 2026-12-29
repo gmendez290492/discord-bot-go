@@ -7,7 +7,10 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/gmendez290492/discord-bot-go/internal/adapters/fake"
+	"github.com/gmendez290492/discord-bot-go/internal/adapters/storage"
 	"github.com/gmendez290492/discord-bot-go/internal/application/eventbus"
+	"github.com/gmendez290492/discord-bot-go/internal/application/lecture"
 	"github.com/gmendez290492/discord-bot-go/internal/config"
 )
 
@@ -24,7 +27,10 @@ func main() {
 	defer stop()
 
 	bus := eventbus.New(logger)
-	_ = bus
+	lectureRepo := storage.NewMemoryLectureRepo()
+	voiceAdapter := fake.NewDiscordVoice(bus)
+	lectureSvc := lecture.NewService(voiceAdapter, lectureRepo, logger)
+	lectureSvc.RegisterEventHandlers(bus)
 
 	logger.Info("discord-bot-go initialized",
 		slog.String("storage_driver", cfg.StorageDriver),
