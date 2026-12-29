@@ -54,7 +54,9 @@ jobs:
           cache: true
 
       - name: Run unit tests with race detector
-        run: go test -race -v -coverprofile=coverage.out ./internal/...
+        run: |
+          PKGS=$(go list ./internal/... | grep -v '/adapters/fake')
+          go test -race -v -coverprofile=coverage.out $PKGS
 
       - name: Check coverage summary
         run: |

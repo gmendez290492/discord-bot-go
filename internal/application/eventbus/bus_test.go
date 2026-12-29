@@ -82,7 +82,7 @@ func TestInMemoryBus_IsolatesErrorsAndRecoversPanics(t *testing.T) {
 	}
 }
 
-func TestInMemoryBus_CancelledContext(t *testing.T) {
+func TestInMemoryBus_CanceledContext(t *testing.T) {
 	t.Parallel()
 
 	bus := eventbus.New(nil)

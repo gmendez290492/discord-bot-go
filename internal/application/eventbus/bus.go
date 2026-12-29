@@ -43,7 +43,7 @@ func (b *InMemoryBus) Subscribe(eventType domain.EventType, handler ports.EventH
 // Publish despacha el evento a todos los handlers suscritos y agrega cualquier error ocurrido.
 func (b *InMemoryBus) Publish(ctx context.Context, event domain.Event) error {
 	if err := ctx.Err(); err != nil {
-		return fmt.Errorf("publish cancelled: %w", err)
+		return fmt.Errorf("publish canceled: %w", err)
 	}
 
 	b.mu.RLock()
