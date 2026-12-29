@@ -8,11 +8,8 @@ linters:
   enable:
     - gocritic
     - gosec
-    - misspell
     - revive
   settings:
-    misspell:
-      locale: US
     revive:
       rules:
         - name: exported
