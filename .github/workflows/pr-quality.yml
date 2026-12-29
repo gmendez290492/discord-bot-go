@@ -1,0 +1,57 @@
+name: PR Quality & GitFlow Guard
+
+on:
+  pull_request:
+    branches: [ "main", "develop" ]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  gitflow-and-docs-check:
+    name: Validate GitFlow, Tests & Docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate GitFlow branch convention
+        run: |
+          HEAD_REF="${{ github.head_ref }}"
+          BASE_REF="${{ github.base_ref }}"
+          echo "PR: ${HEAD_REF} -> ${BASE_REF}"
+
+          if [ "$BASE_REF" = "main" ]; then
+            if ! echo "$HEAD_REF" | grep -Eq '^(release/|hotfix/|develop$)'; then
+              echo "Error GitFlow: solo ramas release/*, hotfix/* o develop pueden integrarse a main."
+              exit 1
+            fi
+          fi
+
+          if [ "$BASE_REF" = "develop" ]; then
+            if ! echo "$HEAD_REF" | grep -Eq '^(feature/|fix/|bugfix/|chore/|docs/|refactor/|hotfix/)'; then
+              echo "Error GitFlow: las ramas hacia develop deben iniciar con feature/, fix/, bugfix/, chore/, docs/, refactor/ o hotfix/."
+              exit 1
+            fi
+          fi
+
+      - name: Verify feature PRs include tests and documentation
+        run: |
+          HEAD_REF="${{ github.head_ref }}"
+          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          echo "Archivos modificados:"
+          echo "$CHANGED"
+
+          if echo "$HEAD_REF" | grep -Eq '^feature/'; then
+            if ! echo "$CHANGED" | grep -Eq '_test\.go$'; then
+              echo "Error de calidad: un PR de feature/* debe incluir pruebas (*_test.go)."
+              exit 1
+            fi
+            if ! echo "$CHANGED" | grep -Eq '^docs/'; then
+              echo "Error de calidad: un PR de feature/* debe incluir documentación en docs/."
+              exit 1
+            fi
+          fi
